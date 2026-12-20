@@ -4,6 +4,10 @@ require("mini.pairs").setup()
 require("mini.surround").setup()
 require("mini.ai").setup()
 require("mini.diff").setup()
+-- project.lua/lsp.lua/mason-tools.lua report through vim.notify constantly; the
+-- default echo turns each one into a "Hit ENTER" prompt that interrupts a build.
+require("mini.notify").setup({ window = { winblend = 5 } })
+require("mini.cursorword").setup()
 require("mini.clue").setup({
   triggers = {
     { mode = "n", keys = "<leader>" },
