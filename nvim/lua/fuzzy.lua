@@ -18,14 +18,14 @@ local function project_files()
   elseif vim.fn.executable("rg") == 1 then
     cmd = "rg --files --hidden --glob !.git --color never"
   else
-    vim.notify("File search requires fd (or fdfind) or ripgrep. See :checkhealth cxx", vim.log.levels.ERROR)
+    vim.notify("File search requires fd (or fdfind) or ripgrep: sudo pacman -S fd ripgrep", vim.log.levels.ERROR)
     return
   end
   fzf.files({ cwd = require("project").root(), cmd = cmd })
 end
 local function project_grep()
   if vim.fn.executable("rg") ~= 1 then
-    vim.notify("Content search requires ripgrep. See :checkhealth cxx", vim.log.levels.ERROR)
+    vim.notify("Content search requires ripgrep: sudo pacman -S ripgrep", vim.log.levels.ERROR)
     return
   end
   fzf.live_grep({ cwd = require("project").root() })

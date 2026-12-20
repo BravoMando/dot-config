@@ -5,7 +5,7 @@ local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities.textDocument.completion.completionItem.snippetSupport = true
 vim.lsp.config("*", { capabilities = capabilities })
 function M.clangd_args(root)
-  local argv = { "clangd", "--background-index", "--completion-style=detailed", "--header-insertion=iwyu", "--fallback-style=LLVM" }
+  local argv = { "clangd", "--background-index", "--completion-style=detailed", "--header-insertion=iwyu", "--fallback-style=LLVM", "--all-scopes-completion" }
   if root and vim.fn.filereadable(root .. "/.clang-tidy") == 1 then argv[#argv + 1] = "--clang-tidy" end
   return argv
 end
@@ -78,7 +78,7 @@ function M.format(buf, opts)
   end
   if M.format_external(buf) then return true end
   if not opts.quiet then
-    vim.notify("Formatter is not ready; check :Mason and :checkhealth cxx", vim.log.levels.WARN)
+    vim.notify("Formatter is not ready; run :DevToolsInstall or check :Mason", vim.log.levels.WARN)
   end
   return false
 end

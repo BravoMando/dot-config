@@ -30,6 +30,10 @@ vim.opt.listchars = {
   tab   = '\x2D\x3E',
 }
 vim.opt.foldlevel = 99
+-- mini.statusline already shows the mode, so the built-in one is a duplicate.
+vim.opt.showmode = false
+-- b,s are the defaults; < and > let a visual selection re-indent past line ends.
+vim.opt.whichwrap:append("<,>,[,],h,l")
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 vim.keymap.set({ "n", "x" }, "<leader>v", "<C-v>", { desc = "Visual block" })
 vim.keymap.set("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
@@ -52,7 +56,7 @@ end
 vim.api.nvim_create_autocmd("FileType", {
   group = filetypes,
   pattern = "*",
-  callback = function(args)
+  callback = function()
     vim.opt_local.formatoptions:remove({ "t", "o" })
   end,
 })
@@ -73,5 +77,19 @@ vim.api.nvim_create_autocmd("InsertEnter", {
       keep_tabs(args.buf)
       vim.wo.list = true
     end
+  end,
+})
+-- 'path' and 'includeexpr' are global-with-local-value, so opt_local is required.
+-- Without them gf on #include "foo.h" only searches the current directory.
+vim.api.nvim_create_autocmd("FileType", {
+  group = filetypes,
+  pattern = { "c", "cpp", "objc", "objcpp" },
+  callback = function(args)
+    local ok, project = pcall(require, "project")
+    local root = ok and project.root(args.buf) or vim.fn.getcwd()
+    local dirs = { ".", root, vim.fs.joinpath(root, "include"), vim.fs.joinpath(root, "src"), "/usr/include" }
+    if ok then vim.list_extend(dirs, project.include_dirs(root) or {}) end
+    vim.opt_local.path = table.concat(dirs, ",")
+    vim.opt_local.includeexpr = 'substitute(v:fname, "^<\\(.\\+\\)>$", "\\1", "")'
   end,
 })

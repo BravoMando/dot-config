@@ -105,15 +105,18 @@ local function launch(build)
     project.select(root, selected)
   end
 end
-dap.configurations.c = {
-  {
+-- Two independent tables: sharing one reference meant appending a cpp-only
+-- configuration also changed what :DevDebug offers for plain C files.
+local function attach_config()
+  return {
     name = "Attach to process",
     type = "codelldb",
     request = "attach",
     pid = require("dap.utils").pick_process,
-  },
-}
-dap.configurations.cpp = dap.configurations.c
+  }
+end
+dap.configurations.c = { attach_config() }
+dap.configurations.cpp = { attach_config() }
 require("nvim-dap-virtual-text").setup({ commented = true, clear_on_continue = true })
 require("dap-view").setup({
   auto_toggle = true,
